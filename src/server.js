@@ -1,40 +1,40 @@
-const express = require('express');
-const cors = require('cors');
-const pinoHttp = require('pino-http');
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
 
-const notesRouter = require('./routes/notes');
+import { connectMongoDB } from './db/connectMongoDB.js';
 
-const setupServer = () => {
+import notesRouter from './routes/notesRoutes.js';
+
+import { logger } from './middleware/logger.js';
+import { notFoundHandler } from './middleware/notFoundHandler.js';
+import { errorHandler } from './middleware/errorHandler.js';
+
+const bootstrap = async () => {
+  await connectMongoDB();
+
   const app = express();
 
-  // Middleware
-  app.use(cors());
+  app.use(logger);
+
   app.use(express.json());
-  app.use(pinoHttp());
 
-  // Маршрути
-  app.use('/notes', notesRouter);
+  app.use(cors());
 
-  // Тестовий маршрут для перевірки 500
-  app.get('/test-error', () => {
-    throw new Error('Simulated server error');
+  // Реєстрація роутів
+  app.use(notesRouter);
+
+  // 404
+  app.use(notFoundHandler);
+
+  // Error handler
+  app.use(errorHandler);
+
+  const PORT = Number(process.env.PORT) || 3000;
+
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
   });
-
-  // 404 middleware
-  app.use((req, res) => {
-    res.status(404).json({
-      message: 'Route not found',
-    });
-  });
-
-  // 500 middleware
-  app.use((err, req, res, next) => {
-    res.status(500).json({
-      message: err.message,
-    });
-  });
-
-  return app;
 };
 
-module.exports = setupServer;
+bootstrap();
