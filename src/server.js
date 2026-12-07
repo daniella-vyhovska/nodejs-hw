@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import { errors } from 'celebrate';
 
 import { connectMongoDB } from './db/connectMongoDB.js';
 
@@ -25,6 +26,7 @@ const bootstrap = async () => {
   app.use(notesRouter);
 
   // 404
+  app.use(errors());
   app.use(notFoundHandler);
 
   // Error handler
