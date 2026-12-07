@@ -3,9 +3,58 @@ import { Note } from '../models/note.js';
 
 export const getAllNotes = async (req, res, next) => {
   try {
-    const notes = await Note.find();
+    const {
+      page = 1,
+      perPage = 10,
+      tag,
+      search,
+    } = req.query;
 
-    res.status(200).json(notes);
+    const filter = {};
+
+    if (tag) {
+      filter.tag = tag;
+    }
+
+    if (search) {
+      filter.$or = [
+        {
+          title: {
+            $regex: search,
+            $options: 'i',
+          },
+        },
+        {
+          content: {
+            $regex: search,
+            $options: 'i',
+          },
+        },
+      ];
+    }
+
+    const currentPage = Number(page);
+    const currentPerPage = Number(perPage);
+
+    const skip = (currentPage - 1) * currentPerPage;
+
+    const totalNotes = await Note.countDocuments(filter);
+
+    const notes = await Note.find(filter)
+      .skip(skip)
+      .limit(currentPerPage);
+
+    const totalPages = Math.ceil(
+      totalNotes / currentPerPage,
+    );
+
+    res.status(200).json({
+      page: currentPage,
+      perPage: currentPerPage,
+      totalNotes,
+      totalPages,
+      notes,
+    });
   } catch (error) {
     next(error);
   }
@@ -45,7 +94,7 @@ export const updateNote = async (req, res, next) => {
       noteId,
       req.body,
       {
-        new: true,
+        returnDocument: 'after',
       },
     );
 
