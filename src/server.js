@@ -25,11 +25,13 @@ const bootstrap = async () => {
   // Реєстрація роутів
   app.use(notesRouter);
 
-  // 404
-  app.use(errors());
+  // 404 для неіснуючих маршрутів
   app.use(notFoundHandler);
 
-  // Error handler
+  // celebrate validation errors
+  app.use(errors());
+
+  // загальний error handler
   app.use(errorHandler);
 
   const PORT = Number(process.env.PORT) || 3000;

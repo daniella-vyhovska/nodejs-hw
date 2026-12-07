@@ -10,47 +10,48 @@ export const getAllNotes = async (req, res, next) => {
       search,
     } = req.query;
 
-    const filter = {};
+    const skip = (Number(page) - 1) * Number(perPage);
+
+    const query = Note.find();
 
     if (tag) {
-      filter.tag = tag;
+      query.where('tag').equals(tag);
     }
 
     if (search) {
-      filter.$or = [
-        {
-          title: {
-            $regex: search,
-            $options: 'i',
+      query.where({
+        $or: [
+          {
+            title: {
+              $regex: search,
+              $options: 'i',
+            },
           },
-        },
-        {
-          content: {
-            $regex: search,
-            $options: 'i',
+          {
+            content: {
+              $regex: search,
+              $options: 'i',
+            },
           },
-        },
-      ];
+        ],
+      });
     }
 
-    const currentPage = Number(page);
-    const currentPerPage = Number(perPage);
+    const totalNotes = await Note.find()
+      .merge(query)
+      .countDocuments();
 
-    const skip = (currentPage - 1) * currentPerPage;
-
-    const totalNotes = await Note.countDocuments(filter);
-
-    const notes = await Note.find(filter)
+    const notes = await query
       .skip(skip)
-      .limit(currentPerPage);
+      .limit(Number(perPage));
 
     const totalPages = Math.ceil(
-      totalNotes / currentPerPage,
+      totalNotes / Number(perPage),
     );
 
     res.status(200).json({
-      page: currentPage,
-      perPage: currentPerPage,
+      page: Number(page),
+      perPage: Number(perPage),
       totalNotes,
       totalPages,
       notes,
