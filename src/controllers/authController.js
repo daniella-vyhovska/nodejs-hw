@@ -7,7 +7,7 @@ import handlebars from 'handlebars';
 import bcrypt from 'bcrypt';
 import createHttpError from 'http-errors';
 
-import { sendMail } from '../utils/sendMail.js';
+import { sendEmail } from '../utils/sendMail.js';
 
 import {
   createSession,
@@ -183,11 +183,12 @@ export const requestResetEmail = async (
     });
 
     try {
-      await sendMail({
-        to: user.email,
-        subject: 'Reset your password',
-        html,
-      });
+     await sendEmail({
+  from: process.env.SMTP_FROM,
+  to: user.email,
+  subject: 'Reset your password',
+  html,
+});
     } catch {
       throw createHttpError(
         500,

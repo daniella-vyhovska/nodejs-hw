@@ -15,6 +15,9 @@ export const saveFileToCloudinary = (
       {
         folder: 'avatars',
         public_id: `${userId}`,
+        resource_type: 'image',
+        overwrite: true,
+        unique_filename: false,
       },
       (error, result) => {
         if (error) {

@@ -27,18 +27,18 @@ const bootstrap = async () => {
   app.use(cookieParser());
 
   // роутери
-  app.use(authRouter);
-  app.use(notesRouter);
-  app.use(userRouter);
+app.use(authRouter);
+app.use(notesRouter);
+app.use(userRouter);
 
-  // celebrate
-  app.use(errors());
+// 404
+app.use(notFoundHandler);
 
-  // 404
-  app.use(notFoundHandler);
+// celebrate errors
+app.use(errors());
 
-  // error handler
-  app.use(errorHandler);
+// global error handler
+app.use(errorHandler);
 
   const PORT = Number(process.env.PORT) || 3000;
 
