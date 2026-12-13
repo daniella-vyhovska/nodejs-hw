@@ -12,6 +12,7 @@ import notesRouter from './routes/notesRoutes.js';
 import { logger } from './middleware/logger.js';
 import { notFoundHandler } from './middleware/notFoundHandler.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import userRouter from './routes/userRoutes.js';
 
 const bootstrap = async () => {
   await connectMongoDB();
@@ -28,6 +29,7 @@ const bootstrap = async () => {
   // роутери
   app.use(authRouter);
   app.use(notesRouter);
+  app.use(userRouter);
 
   // celebrate
   app.use(errors());
