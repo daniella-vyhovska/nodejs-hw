@@ -42,13 +42,16 @@ export const getAllNotes = async (req, res, next) => {
       });
     }
 
-    const totalNotes = await Note.find()
+    const [totalNotes, notes] = await Promise.all([
+      Note.find()
       .merge(myQuery)
-      .countDocuments();
+        .countDocuments(),
 
-    const notes = await myQuery
+      Note.find()
+      .merge(myQuery)
       .skip(skip)
-      .limit(currentPerPage);
+        .limit(currentPerPage),
+    ]);
 
     const totalPages = Math.ceil(
       totalNotes / currentPerPage,

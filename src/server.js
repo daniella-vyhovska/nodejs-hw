@@ -1,17 +1,17 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import { errors } from 'celebrate';
 import cookieParser from 'cookie-parser';
+import { errors } from 'celebrate';
 
 import { connectMongoDB } from './db/connectMongoDB.js';
 
+import authRouter from './routes/authRoutes.js';
 import notesRouter from './routes/notesRoutes.js';
 
 import { logger } from './middleware/logger.js';
 import { notFoundHandler } from './middleware/notFoundHandler.js';
 import { errorHandler } from './middleware/errorHandler.js';
-import authRouter from './routes/authRoutes.js';
 
 const bootstrap = async () => {
   await connectMongoDB();
@@ -19,27 +19,24 @@ const bootstrap = async () => {
   const app = express();
 
   app.use(logger);
-
   app.use(express.json());
-
   app.use(cors());
 
-  // Реєстрація роутів
-  app.use(notesRouter);
-
-  // 404 для неіснуючих маршрутів
-  app.use(notFoundHandler);
-
-  // celebrate validation errors
-  app.use(errors());
-
-  // загальний error handler
-  app.use(errorHandler);
-
+  // cookieParser ОБОВ'ЯЗКОВО ДО роутів
   app.use(cookieParser());
 
+  // роутери
   app.use(authRouter);
   app.use(notesRouter);
+
+  // celebrate
+  app.use(errors());
+
+  // 404
+  app.use(notFoundHandler);
+
+  // error handler
+  app.use(errorHandler);
 
   const PORT = Number(process.env.PORT) || 3000;
 

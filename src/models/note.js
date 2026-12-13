@@ -30,7 +30,10 @@ const noteSchema = new Schema(
   },
 );
 
-// Індекс для фільтрації по тегу
-noteSchema.index({ tag: 1 });
+// Індекс для фільтрації 
+noteSchema.index({
+  tag: 1,
+  userId: 1,
+});
 
 export const Note = model('Note', noteSchema);
